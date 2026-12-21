@@ -1,18 +1,73 @@
-# Prism · VectorSpruce
+# VectorSpruce Prism
 
-**Does a sandbox run prove the file executed on a user's laptop?** Prism keeps those observations separate. Review five phishing claims against a small, normalized evidence table and export a JSON report with source IDs and row numbers.
+**Offline evidence review for phishing investigations**
 
-Version 0.1.0 • MIT • Single HTML file • No server, packages or API keys required
+A mail scanner fetched a link. The firewall allowed a connection. A sandbox ran the attachment. Can you tell the incident commander that a user clicked the link and ran the file?
 
-## Try the synthetic case
+Prism helps SOC analysts check five claims before writing a case note. It groups observations by attempt and host, shows which records support or contradict each claim, and flags what remains unresolved. Every finding can be traced back to the supplied evidence.
 
-1. Select **Code → Download ZIP**, extract the archive and open **index.html** locally. Or download only [index.html](https://github.com/VectorSpruce/prism/raw/refs/heads/main/index.html).
-2. In A01, observe that delivery and a firewall allow are supported. The scanner fetch, proxy request and sandbox execution leave human click, completed download and endpoint execution unresolved.
-3. Select A02. The execution and prevention records conflict. Expand **Evidence trail** to find E07 and E08.
-4. Add a new row `E09,A01,PC-07,endpoint_execution` to the sample. Click **Review evidence**. A01 now has three supported claims. A02 is unchanged.
-5. **Export JSON** saves only the selected group. Check the evidence before using the report in a ticket.
+**v0.1.0** · [MIT](LICENSE) · One HTML file · No server, installation or API key
 
-## Input contract
+[Download Prism](https://github.com/VectorSpruce/prism/raw/refs/heads/main/index.html) · [Sample CSV](example.csv) · [Practice case](#practice-case) · [Roadmap](#six-month-roadmap) · [Contribute](#contributing)
+
+## Quick start
+
+1. Download [index.html](index.html) using **Download raw file**, or select **Code → Download ZIP** and extract the archive.
+2. Open `index.html` in a browser. The built-in demo uses the same eight synthetic observations as [example.csv](example.csv).
+3. Choose an attempt and host under **Claim review**. Expand **Evidence trail** to inspect IDs and input line numbers.
+4. Select **Export JSON** to save the selected group's observations, claim statuses, evidence references and suggested checks.
+
+To review your own example, paste normalized rows or choose **Open CSV**. After editing, select **Review evidence**. Edits invalidate the previous report so you cannot export stale results.
+
+> [!IMPORTANT]
+> Prism relies on the labels and groupings you supply. It does not read raw SIEM exports, verify source authenticity, run suspicious files or determine whether a host is compromised. Use it to review reasoning before an analyst makes a decision.
+
+## Practice case
+
+**Your shift is ending.** A colleague wants to close attempt `A01 / PC-07` as confirmed endpoint execution. Open the demo and decide what you would write in the handover. Which event would change your decision?
+
+<details>
+<summary>Compare your reasoning with the evidence</summary>
+
+| Claim | Result | Reason |
+| --- | --- | --- |
+| Message delivered | Supported | M01 records delivery. |
+| Human clicked | Unresolved | G02 identifies a scanner fetch. P04 records a proxy request without human attribution. |
+| Firewall permitted | Supported | F03 records an allow decision. |
+| Download completed | Unresolved | Neither the allow decision nor the request records a completed transfer. |
+| Endpoint executed file | Unresolved | S05 describes a sandbox run. T06 flags a telemetry gap. |
+
+**Example handover**
+
+> The mail system recorded delivery and the firewall permitted a connection. The available records do not establish a human click, a completed download or execution on PC-07. Check endpoint coverage for the incident window and request process-start evidence matching the file.
+
+</details>
+
+**Change one fact.** Add the following synthetic row on a new line and select **Review evidence**.
+
+```csv
+E09,A01,PC-07,endpoint_execution
+```
+
+A01 now has three supported claims. Human click and download remain unresolved. The coverage warning remains visible. Switch to `A02 / PC-08` and compare E07 with E08. Before resolving the conflict, check whether the records actually describe the same execution attempt.
+
+## How to read the results
+
+| Status | What the supplied records show |
+| --- | --- |
+| Supported | At least one supporting event and no counterevidence. |
+| Contrary evidence | At least one counterevent and no supporting event. |
+| Conflict | Both kinds of evidence for this attempt and host. |
+| Unresolved | Neither kind of evidence. Missing telemetry cannot rule out activity. |
+
+The rules do not assign probability or severity. Verify timing, sensor coverage, user attribution and file identity independently.
+
+<details>
+<summary><strong>CSV format and event dictionary</strong></summary>
+
+```csv
+id,attempt,host,event
+```
 
 Use [example.csv](example.csv) as a template. This is a strict subset of CSV with a fixed header, UTF-8, no quoted fields and one observation per row. File limit 500,000 bytes. Pasted text limit 500,000 characters. Maximum 2,000 observations.
 
@@ -35,14 +90,59 @@ IDs and hosts are case-sensitive, 1–64 ASCII characters, starting with a lette
 
 Context labels are `scanner_fetch`, `proxy_request`, `file_present`, `sandbox_execution` and `telemetry_gap`. A coverage gap adds a warning. None of these events establishes a claim. Use counterevidence only when a record explicitly supports that interpretation. A prevention event must describe a prevented start, not a process terminated after execution.
 
-## Boundaries and privacy
+</details>
 
-Prism applies deterministic rules to analyst-supplied labels. It cannot authenticate an event, assign events to attempts, parse raw SIEM exports, identify malware or execute samples. It does not infer causality. Review time alignment, sensor coverage, attribution and file identity independently. Unresolved means neither supporting nor contrary evidence was supplied. Both kinds produce a conflict.
+## Privacy and safe use
 
-The app makes no network requests and has no persistent app storage. Browser settings, extensions and downloaded JSON can retain data. Use authorized, pseudonymized inputs only. Never post real logs or samples in issues.
+The application processes records in the browser with no network requests or persistent app storage. Browser settings, extensions and exported reports can retain information. Use authorized, pseudonymized inputs and handle exported JSON as case data. Keep real logs, customer identifiers, credentials and samples out of public issues and pull requests.
 
-## Development
+## VectorSpruce Academy
 
-Run `node test.cjs` with Node.js 24 from the extracted folder. Expect PASS. The tests exercise the engine embedded in the HTML. For a browser smoke test, repeat the example above, edit an ID to duplicate another, and verify the export becomes unavailable until the input is corrected and reviewed.
+Our goal is to make hands-on security training free for learners who have never worked in a SOC. The practice case above is the first exercise available in this repository. **Academy integration is planned.**
 
-Contributions are welcome. Include synthetic rows, the expected result and an explanation of any ambiguous evidence. For a rule change, update tests and this table together. [MIT license](LICENSE).
+Each proposed lesson starts with a plain-language explanation and an illustrated example. Learners predict what happened, inspect synthetic evidence in Prism, then defend their conclusion in a short incident note. Instructor notes will explain common mistakes and what new evidence would change the answer.
+
+| Planned lab | Student task |
+| --- | --- |
+| Who opened the link? | Distinguish an automated scanner from a human using mail and browser records. |
+| Did the file arrive? | Compare a firewall decision, a proxy response and a completed transfer. |
+| Where did it run? | Separate sandbox findings from endpoint observations and assess missing coverage. |
+
+We plan to start with English lessons and optional Tinglish explanations (Telugu written in English letters). The exercises will use fictional organizations and synthetic records.
+
+## Six-month roadmap
+
+These are proposed milestones, subject to testing and contributor feedback. Only the features described above as available ship in v0.1.0.
+
+| Target | Deliverable | How we will check it |
+| --- | --- | --- |
+| Month 1 | Evidence quality and automated regression tests | Test retries, duplicate IDs, conflicting observations and missing coverage on every proposed change. |
+| Month 2 | Guided CSV mapping for QRadar exports | Preview mappings, preserve source IDs and flag unrecognized rows. |
+| Month 3 | Email and sandbox report imports | Trace each extracted observation to its source and keep sandbox events separate from endpoint events. |
+| Month 4 | Timeline and incident-note review | Link conclusions to records and flag claims that need more evidence. |
+| Month 5 | Academy training pack | Pilot the three labs with learners and revise unclear steps based on feedback. |
+| Month 6 | Distribution and accessibility | Verify offline use on Windows and Linux, test keyboard navigation and publish a self-hosting guide. |
+
+Longer term, we want to evaluate desktop packages, additional SIEM and EDR formats, and a public training demo limited to synthetic data.
+
+## Contributing
+
+A useful first contribution is a case where two analysts might disagree. [Open an issue](https://github.com/VectorSpruce/prism/issues/new) with a few synthetic rows, the expected status, the actual result and your reasoning. Training feedback and accessibility reports are welcome.
+
+For a rule change, include a regression test and update the event dictionary. Explain which conclusion changes and which should remain unresolved.
+
+### Run the tests
+
+From the extracted project folder with Node.js 24 installed, run
+
+```sh
+node test.cjs
+```
+
+Expect `PASS`. The [test suite](test.cjs) checks the rules embedded in [index.html](index.html), including evidence references, conflicts, group isolation and input validation. Node.js is needed only for these tests.
+
+For a browser check, duplicate an evidence ID and run the review. Verify that Prism identifies the line and disables export. Correct the ID, review again and inspect the exported JSON.
+
+## License
+
+[MIT License](LICENSE) · VectorSpruce contributors
