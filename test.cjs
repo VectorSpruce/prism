@@ -22,4 +22,12 @@ for(const bad of ['','bad','a,x,,mail_delivered','a,x,y,unknown','<tag>,x,y,mail
 }
 assert.throws(()=>parse('A'.repeat(500001)));
 assert.throws(()=>parse(header+'\n'+Array.from({length:2001},(_,i)=>i+',X,Y,mail_delivered').join('\n')));
-console.log('PASS: event matrix, evidence references, conflicts, scope isolation, sample and invalid input');
+const timed=header+',utc\na,A,H,scanner_fetch,2026-02-01T12:00:03Z\nb,A,H,proxy_request,2026-02-01T12:00:00Z';
+const ordered=parse(timed).get('A / H');
+assert.equal(ordered[0].id,'b');
+assert.equal(ordered[0].line,3);
+assert.throws(()=>parse(timed.replace('02-01','02-31')));
+assert.throws(()=>parse(timed.replace('03Z','03')));
+assert.throws(()=>parse(timed.replace(',utc','')));
+assert.equal(review(parse(example+'\nE09,A01,PC-07,endpoint_execution').get('A01 / PC-07')).filter(c=>c.status==='Supported').length,3);
+console.log('PASS: UTC ordering, training exercise, event matrix, evidence references, conflicts, scope isolation, sample and invalid input');

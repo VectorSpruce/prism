@@ -8,14 +8,28 @@ Prism helps SOC analysts check five claims before writing a case note. It groups
 
 **v0.1.0** · [MIT](LICENSE) · One HTML file · No server, installation or API key
 
-[Download Prism](https://github.com/VectorSpruce/prism/raw/refs/heads/main/index.html) · [Sample CSV](example.csv) · [Practice case](#practice-case) · [Roadmap](#six-month-roadmap) · [Contribute](#contributing)
+[Try the synthetic demo](https://vectorspruce.github.io/prism/) · [Download Prism](https://github.com/VectorSpruce/prism/raw/refs/heads/main/index.html) · [Sample CSV](example.csv) · [Practice case](#practice-case) · [Roadmap](#six-month-roadmap) · [Contribute](#contributing)
+
+![Guided mode showing why a sandbox run cannot establish endpoint execution](guided.png)
 
 ## Quick start
+
+**Try it in your browser.** The hosted demo uses synthetic data only. Answer the **Guided** question, then switch to **Analyst** and select A02. Expand **Explain my result** to compare the two opposing observations. The controls below describe the offline edition.
+
+<details>
+<summary>See Analyst mode with conflicting evidence</summary>
+
+![Analyst view with E07 and E08 in conflict](analyst.png)
+
+</details>
+
 
 1. Download [index.html](index.html) using **Download raw file**, or select **Code → Download ZIP** and extract the archive.
 2. Open `index.html` in a browser. The built-in demo uses the same eight synthetic observations as [example.csv](example.csv).
 3. Choose an attempt and host under **Claim review**. Expand **Evidence trail** to inspect IDs and input line numbers.
 4. Select **Export JSON** to save the selected group's observations, claim statuses, evidence references and suggested checks.
+
+Select **Print / PDF** and choose **Save as PDF** in your browser for a printable report of the selected group. Disable browser headers and footers to omit local paths. Review the output before sharing.
 
 To review your own example, paste normalized rows or choose **Open CSV**. After editing, select **Review evidence**. Edits invalidate the previous report so you cannot export stale results.
 
@@ -69,7 +83,15 @@ The rules do not assign probability or severity. Verify timing, sensor coverage,
 id,attempt,host,event
 ```
 
-Use [example.csv](example.csv) as a template. This is a strict subset of CSV with a fixed header, UTF-8, no quoted fields and one observation per row. File limit 500,000 bytes. Pasted text limit 500,000 characters. Maximum 2,000 observations.
+**Optional UTC timeline.** Without times the timeline preserves source order. To sort by event time, add the fifth column to every row as shown below. Supply valid UTC timestamps to the second. Ties retain source order and line references always refer to the original file.
+
+```csv
+id,attempt,host,event,utc
+P02,A03,PC-09,proxy_request,2026-01-03T09:15:04Z
+M01,A03,PC-09,mail_delivered,2026-01-03T09:15:00Z
+```
+
+Use [example.csv](example.csv) as a template. This is a strict subset of CSV with one of two supported headers, UTF-8, no quoted fields and one observation per row. File limit 500,000 bytes. Pasted text limit 500,000 characters. Maximum 2,000 observations.
 
 | Field | Meaning |
 | --- | --- |
@@ -94,7 +116,7 @@ Context labels are `scanner_fetch`, `proxy_request`, `file_present`, `sandbox_ex
 
 ## Privacy and safe use
 
-The application processes records in the browser with no network requests or persistent app storage. Browser settings, extensions and exported reports can retain information. Use authorized, pseudonymized inputs and handle exported JSON as case data. Keep real logs, customer identifiers, credentials and samples out of public issues and pull requests.
+The offline file processes records in the browser with no network requests or persistent app storage. Browser settings, extensions and exported reports can retain information. Use authorized, pseudonymized inputs and handle exported reports as case data. Keep real logs, customer identifiers, credentials and samples out of public issues and pull requests.
 
 ## VectorSpruce Academy
 
@@ -119,13 +141,15 @@ These are proposed milestones, subject to testing and contributor feedback. Only
 | Month 1 | Evidence quality and automated regression tests | Test retries, duplicate IDs, conflicting observations and missing coverage on every proposed change. |
 | Month 2 | Guided CSV mapping for QRadar exports | Preview mappings, preserve source IDs and flag unrecognized rows. |
 | Month 3 | Email and sandbox report imports | Trace each extracted observation to its source and keep sandbox events separate from endpoint events. |
-| Month 4 | Timeline and incident-note review | Link conclusions to records and flag claims that need more evidence. |
+| Month 4 | Cross-source timeline and incident-note review | Link conclusions to records and flag claims that need more evidence. |
 | Month 5 | Academy training pack | Pilot the three labs with learners and revise unclear steps based on feedback. |
 | Month 6 | Distribution and accessibility | Verify offline use on Windows and Linux, test keyboard navigation and publish a self-hosting guide. |
 
-Longer term, we want to evaluate desktop packages, additional SIEM and EDR formats, and a public training demo limited to synthetic data.
+Longer term, we want to evaluate desktop packages, additional SIEM and EDR formats and community-authored training cases.
 
 ## Contributing
+
+Read the [contribution guide](CONTRIBUTING.md) and [security policy](SECURITY.md).
 
 A useful first contribution is a case where two analysts might disagree. [Open an issue](https://github.com/VectorSpruce/prism/issues/new) with a few synthetic rows, the expected status, the actual result and your reasoning. Training feedback and accessibility reports are welcome.
 

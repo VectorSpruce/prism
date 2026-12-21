@@ -22,11 +22,29 @@ summary{color:#106359;cursor:pointer;font-weight:650}details{margin-top:16px}
 code,pre{font:13px/1.65 monospace;overflow-wrap:anywhere;white-space:pre-wrap}#error{color:#992b23}#summary{margin:12px 0;color:#07665a;font-weight:600}footer{margin-top:16px;color:#506279;font-size:13px}select{width:100%;margin-top:12px}
 @media(max-width:800px){.grid{grid-template-columns:100%}main,header>div,section{padding:14px}}
 @media print{.grid{display:block}#entry,button,header{display:none}article{break-inside:avoid}}
+
+[hidden]{display:none!important}body{background:#f4f7f9}header b{display:flex;align-items:center;gap:10px;font-size:19px}header i{font-weight:400;color:#7293a8}header>div{padding-block:16px}
+.mast{margin:0 0 17px}.switch{background:#e4ebef;border-radius:11px;padding:4px}.switch button{border:0;background:transparent;padding:9px 18px}.switch [aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #20384922;color:#056350}
+#intro{padding:27px 30px;background:linear-gradient(117deg,#11283c,#104e50);border-radius:18px;color:white;display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:22px}
+#intro h2{font-size:clamp(21px,3vw,27px);letter-spacing:-.6px;margin:7px 0}#intro p{color:#e0eeef}small,#feedback{color:#94f1d8}small{font:600 12px monospace;letter-spacing:1px}
+.answers{justify-content:start}.answers button{border-color:#73bfb8;background:#ffffff0b;color:white;padding:9px 14px}.answers button:hover,.answers [aria-pressed=true]{background:#91f4da;color:#0b2c35}#feedback{margin-top:12px;font-size:14px}
+.diagram{display:flex;align-items:center;justify-content:center;gap:9px}.diagram div{padding:19px 10px;border:1px solid #609592;border-radius:12px;text-align:center;background:#102a3899;flex:1}.diagram span{display:block;font:13px monospace;margin-top:8px;color:#90f5dc}.diagram strong{color:#a5f6e3;font-size:22px}.diagram div:last-child{border-style:dashed}.diagram div:last-child span{color:#ffd69a}
+#note{margin:17px 0}#origin{margin:10px 0}#explain{padding:11px 14px;background:#eff9f6;border-radius:9px;margin:8px 0 14px}#why p{font-size:14px;margin:9px 0;overflow-wrap:anywhere}
+#timelineTitle{margin-top:20px}#order{font-size:14px}#timeline{list-style:none;padding:0 0 0 9px}#timeline li{padding:0 0 15px 20px;border-left:2px solid #b4dbd5;position:relative;overflow-wrap:anywhere}#timeline li:before{content:'';position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:#087565}#timeline li:last-child{border-color:transparent}#timeline b{display:block;font:600 13px monospace;color:#106359}#timeline span{color:#52667a;font-size:14px}#paper{display:none}#summary{overflow-wrap:anywhere}
+@media(max-width:940px){#intro{grid-template-columns:100%;padding:20px}.diagram{max-width:500px}.diagram div{padding:12px 3px;font-size:12px}.diagram span{font-size:11px}.diagram{gap:4px}.diagram strong{font-size:14px}header b{font-size:16px}header span{font-size:11px}}
+@media print{body{background:white}main{padding:0}main>*:not(#paper):not(footer){display:none}#paper{display:block;overflow-wrap:anywhere}#paper h2{margin:20px 0 6px;break-after:avoid}#paper p{margin:4px 0;break-inside:avoid}footer{border-top:1px solid;padding-top:8px}}
 </style></head><body>
-<header><div><b><span>◢◤</span> VectorSpruce / Prism</b><span>OFFLINE • v0.1.0</span></div></header>
-<main><h1>What does the evidence support?</h1>
-<p>Review five phishing claims for one attempt on one host. Trace each finding to its source IDs.</p>
-<div class="grid"><section id="entry">
+<header><div><b><svg width="31" height="29" viewBox="0 0 32 30" aria-hidden="true"><path fill="#66e5c4" d="M0 2H8L16 20L24 2H32L16 30Z"/><path fill="white" d="M16 0L11 7H14L10 12H22L18 7H21Z"/></svg> VectorSpruce <i>/</i> Prism</b><span id="version">OFFLINE · v0.1.0</span></div></header>
+<main><div class="row mast"><h1>Phishing evidence review</h1><div class="switch" role="group" aria-label="Review mode"><button id="guided" aria-pressed="true">Guided</button><button id="analyst" aria-pressed="false">Analyst</button></div></div>
+<div id="intro">
+<div><small>FIELD LESSON &nbsp; / &nbsp; 01 &nbsp; · &nbsp; SYNTHETIC CASE</small>
+<h2>Did the file run on Maya’s laptop?</h2>
+<p>“The attachment ran!” says Jay. “Where?” asks Maya. A sandbox is a separate test computer. It opened the file to inspect it. Maya’s laptop is PC-07. Which record would show the file started there?</p>
+<div class="row answers"><button id="wrong">Sandbox activity</button><button id="right">PC-07 process start</button></div>
+<div role="status" id="feedback">Pick a clue, then follow A01 below.</div></div>
+<div class="diagram"><div><b>Attachment</b><span>Delivered</span></div><strong aria-hidden="true">→</strong><div><b>Sandbox</b><span>Ran in test</span></div><strong aria-hidden="true">≠</strong><div><b>PC-07</b><span>Unknown</span></div></div></div>
+<p id="note">Follow one attempt on one host. Open <b>Explain my result</b> to see why each finding was assigned.</p>
+<div class="grid"><section id="entry"><p id="publicNote" hidden>Training demo · Synthetic data only. Download index.html from the Prism repository for offline CSV review.</p>
 <div class="row"><h2>01 &nbsp; Evidence</h2><button id="demo">Load demo</button></div>
 <p id="origin">Synthetic demo · Try A02 to see a conflict.</p>
 <label for="data">Normalized CSV · one observation per row</label>
@@ -34,18 +52,18 @@ code,pre{font:13px/1.65 monospace;overflow-wrap:anywhere;white-space:pre-wrap}#e
 <div class="row"><input type="file" accept=".csv,text/csv" hidden id="upload"><button id="importBtn">Open CSV</button><button id="clear">Clear</button><button id="run">Review evidence →</button></div>
 <div role="alert" id="error"></div>
 <details><summary>Input format &amp; event dictionary</summary>
-<p>Use unique evidence IDs. Assign one attempt ID to a single related action chain for one user, message, file and endpoint. Separate retries. IDs are case-sensitive. Use pseudonyms only.</p>
+<p>Start with id,attempt,host,event. For chronological order add ,utc to the header and a time like 2026-01-03T09:15:00Z to every row. Use unique evidence IDs. Assign one attempt ID to a single related action chain for one user, message, file and endpoint. Separate retries. IDs are case-sensitive. Use pseudonyms only.</p>
 <pre id="dictionary"></pre>
 <p>For each claim the first event supports it and the second counters it. Context alone cannot establish a claim. Mark a human click as ruled out only with explicit contrary evidence.</p>
 <button id="sample">Save sample CSV</button></details>
 <details><summary>How to interpret a result</summary><p>Supported means a matching event was supplied. Contrary evidence applies only to the recorded attempt. Conflict means both statuses appear. Unresolved means neither was supplied. A missing event never means something did not happen.</p></details>
 </section>
-<section><div class="row"><h2>02 &nbsp; Claim review</h2><button id="report" disabled>Export JSON ↓</button></div>
+<section><div class="row"><h2>02 &nbsp; Claim review</h2><div class="row"><button id="pdf" disabled>Print / PDF</button><button id="report" disabled>Export JSON ↓</button></div></div>
 <select id="scope" aria-label="Attempt and host" disabled></select>
-<div role="status" id="summary"></div><div id="findings"></div>
-<details id="trace"><summary>Evidence trail</summary><pre id="trail"></pre></details>
+<div role="status" id="summary"></div><details id="explain"><summary>Explain my result</summary><div id="why"></div></details><div id="findings"></div>
+<h2 id="timelineTitle">Evidence timeline</h2><p id="order"></p><ol id="timeline"></ol><details id="trace"><summary>Evidence trail</summary><pre id="trail"></pre></details>
 </section></div>
-<footer>Local processing only · No network calls or persistent app storage. Export includes the selected evidence. Review source accuracy and coverage before closing a case. No automated verdict.</footer>
+<div id="paper"></div><footer>Local processing only · No network calls or persistent app storage. Export includes the selected evidence. Review source accuracy and coverage before closing a case. No automated verdict.</footer>
 </main><script id="engine">
 // One normalized row describes one observation for one specific attempt.
 const rules = [
@@ -72,13 +90,16 @@ const example=header+'\n'+[
 function parse(text){
  if(text.length>500000)throw Error('Limit input to 500,000 characters.');
  const rows=text.replace(/^\uFEFF/,'').split(/\r?\n/);
- if(rows.shift().trim()!==header)throw Error('Expected header: '+header);
+ const first=rows.shift().trim(),timed=first===header+',utc';
+ if(!timed&&first!==header)throw Error('Expected header: '+header);
  const groups=new Map(),seen=new Set();
  rows.forEach((line,i)=>{
   if(!line.trim())return;
   const fail=why=>{throw Error('Line '+(i+2)+' · '+why)};
   const cols=line.split(',').map(x=>x.trim());
-  if(cols.length!==4)fail('Expected four unquoted fields.');
+  if(cols.length!==(timed?5:4))fail('Column count must match the header.');
+  const utc=cols[4];
+  if(timed&&(!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(utc)||!Number.isFinite(Date.parse(utc))||new Date(utc).toISOString()!==utc.replace('Z','.000Z')))fail('Use UTC like 2026-01-03T09:15:00Z.');
   const [id,attempt,host,event]=cols;
   if(!cols.slice(0,3).every(v=>/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(v)))fail('Invalid ID, attempt or host.');
   if(seen.has(id))fail('Duplicate evidence ID '+id);
@@ -87,9 +108,10 @@ function parse(text){
   if(seen.size>2000)fail('Maximum 2,000 records.');
   const key=attempt+' / '+host;
   if(!groups.has(key))groups.set(key,[]);
-  groups.get(key).push({id,attempt,host,event,line:i+2});
+  groups.get(key).push({id,attempt,host,event,line:i+2,...(timed?{utc}:{})});
  });
  if(!groups.size)throw Error('Add at least one event.');
+ if(timed)for(const rows of groups.values())rows.sort((a,b)=>a.utc.localeCompare(b.utc)||a.line-b.line);
  return groups;
 }
 
@@ -106,6 +128,8 @@ function review(rows){
 const $=id=>document.getElementById(id);
 let groups,report,revision=0;
 function invalidate(){
+ $('pdf').disabled=true;
+ for(const id of ['why','order','timeline','paper'])$(id).replaceChildren();
  revision++; report=null;groups=null;
  $('report').disabled=$('scope').disabled=true;
  for(const id of ['scope','findings','trail','error'])$(id).replaceChildren();
@@ -126,7 +150,31 @@ function draw(){
   $('findings').append(a);
  }
  $('trail').textContent=rows.map(r=>'Line '+r.line+'   '+r.id+'   '+r.event).join('\n');
- $('report').disabled=false;
+ $('report').disabled=$('pdf').disabled=false;
+ const order=rows[0].utc?'UTC time · Ties follow source order':'CSV order only · No event timestamps supplied';
+ $('order').textContent=order;
+ const add=(parent,type,text)=>{const node=document.createElement(type);node.textContent=text;parent.append(node);return node};
+ const paper=$('paper');
+ for(const id of ['paper','why','timeline'])$(id).replaceChildren();
+ add(paper,'b','VECTORSPRUCE   /   PRISM     •     v0.1.0');
+ add(paper,'h1','Phishing evidence review');
+ add(paper,'p',key+' · '+$('origin').textContent+' · Generated '+new Date().toISOString());
+ add(paper,'p',$('summary').textContent);
+ for(const c of claims){
+  const desc=[c.supports.length?'Supporting records '+c.supports.join(', '):'',c.counters.length?'Contrary records '+c.counters.join(', '):''].filter(Boolean).join('. ');
+  const reason=(desc||'No direct evidence for or against this claim')+'. '+c.next;
+  add($('why'),'p',c.claim+' — '+reason);
+  add(paper,'h2',c.claim+' · '+c.status);
+  add(paper,'p',reason);
+ }
+ add(paper,'h2','Evidence timeline');
+ add(paper,'p',order);
+ for(const r of rows){
+  const li=add($('timeline'),'li','');
+  const meta=(r.utc?r.utc+' · ':'')+r.id+' · Line '+r.line;
+  const desc=r.event.replaceAll('_',' ')+(context.includes(r.event)?' (context only)':'');
+  add(li,'b',meta);add(li,'span',desc);add(paper,'p',meta+' — '+desc);
+ }
 }
 function run(){
  invalidate();
@@ -155,5 +203,19 @@ $('upload').onchange=async e=>{
  catch{if(token===revision)$('error').textContent='Could not read this file.'}
 };
 $('demo').onclick=()=>{$('data').value=example;$('origin').textContent='Synthetic demo · Try A02 to see a conflict.';run()};
+$('pdf').onclick=()=>{if(report)window.print()};
+for(const mode of ['guided','analyst'])$(mode).onclick=()=>{
+ $('intro').hidden=mode!=='guided';
+ for(const m of ['guided','analyst'])$(m).setAttribute('aria-pressed',String(m===mode));
+};
+for(const id of ['right','wrong'])$(id).onclick=()=>{
+ for(const opt of ['right','wrong'])$(opt).setAttribute('aria-pressed',String(opt===id));
+ $('feedback').textContent=id==='right'?'Correct. Match the process start to the file, host and incident window. A01 lacks that record.':'That only proves the sandbox ran it. Which clue comes from Maya’s laptop?';
+};
+if(location.protocol!=='file:'){
+ $('version').textContent='TRAINING DEMO · v0.1.0';$('publicNote').hidden=false;
+ $('data').readOnly=true;
+ for(const id of ['upload','importBtn','clear','run'])$(id).remove();
+}
 $('demo').click();
 </script></body></html>
