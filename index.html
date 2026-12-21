@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Prism · Evidence review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#15283e;font:15px/1.5 system-ui}
+main,header>div{max-width:1180px;margin:auto;padding:22px}header{background:#112739;color:white}
+.row,header>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header b{font-size:22px;letter-spacing:-.6px}header span{color:#84e5cb;font:13px monospace}
+h1{font-size:clamp(26px,4vw,36px);letter-spacing:-1px;margin:6px 0}h2{font-size:18px;margin:0}
+p{color:#506279;margin:5px 0 16px}.grid{display:grid;grid-template-columns: minmax(310px, .82fr) minmax(400px,1.35fr);gap:18px}
+section{background:white;border:1px solid #dae1e7;border-radius:16px;padding:19px;min-width:0}
+button,select,.file{font:600 14px system-ui;border:1px solid #c7d4de;border-radius:8px;background:white;color:#163549;padding:10px;max-width:100%;cursor:pointer}
+button:hover,.file:hover{border-color:#087262}button:disabled{opacity:.5;cursor:default}#run{background:#086759;color:white;border:0}
+textarea{width:100%;min-height:232px;font:13px/1.7 monospace;color:#d4f6f0;background:#112739;border:0;border-radius:10px;padding:12px;margin:12px 0;white-space:pre}
+article{border-top:1px solid #e2e9ef;padding:13px 0;overflow-wrap:anywhere}
+article p{font-size:14px;margin:6px 0 0}
+.tag{display:inline-block;border-radius:6px;padding:4px 9px;font-size:13px;font-weight:650;background:#edf1f7;color:#43566a}
+.Supported{color:#056350;background:#d5f6eb}.Conflict{background:#ffe0dc;color:#922b17}.Contrary{background:#ffefce;color:#874400}
+summary{color:#106359;cursor:pointer;font-weight:650}details{margin-top:16px}
+code,pre{font:13px/1.65 monospace;overflow-wrap:anywhere;white-space:pre-wrap}#error{color:#992b23}#summary{margin:12px 0;color:#07665a;font-weight:600}footer{margin-top:16px;color:#506279;font-size:13px}select{width:100%;margin-top:12px}
+@media(max-width:800px){.grid{grid-template-columns:100%}main,header>div,section{padding:14px}}
+@media print{.grid{display:block}#entry,button,header{display:none}article{break-inside:avoid}}
+</style></head><body>
+<header><div><b><span>◢◤</span> VectorSpruce / Prism</b><span>OFFLINE • v0.1.0</span></div></header>
+<main><h1>What does the evidence support?</h1>
+<p>Review five phishing claims for one attempt on one host. Trace each finding to its source IDs.</p>
+<div class="grid"><section id="entry">
+<div class="row"><h2>01 &nbsp; Evidence</h2><button id="demo">Load demo</button></div>
+<p id="origin">Synthetic demo · Try A02 to see a conflict.</p>
+<label for="data">Normalized CSV · one observation per row</label>
+<textarea id="data" spellcheck="false" autocorrect="off" autocomplete="off" wrap="off"></textarea>
+<div class="row"><input type="file" accept=".csv,text/csv" hidden id="upload"><button id="importBtn">Open CSV</button><button id="clear">Clear</button><button id="run">Review evidence →</button></div>
+<div role="alert" id="error"></div>
+<details><summary>Input format &amp; event dictionary</summary>
+<p>Use unique evidence IDs. Assign one attempt ID to a single related action chain for one user, message, file and endpoint. Separate retries. IDs are case-sensitive. Use pseudonyms only.</p>
+<pre id="dictionary"></pre>
+<p>For each claim the first event supports it and the second counters it. Context alone cannot establish a claim. Mark a human click as ruled out only with explicit contrary evidence.</p>
+<button id="sample">Save sample CSV</button></details>
+<details><summary>How to interpret a result</summary><p>Supported means a matching event was supplied. Contrary evidence applies only to the recorded attempt. Conflict means both statuses appear. Unresolved means neither was supplied. A missing event never means something did not happen.</p></details>
+</section>
+<section><div class="row"><h2>02 &nbsp; Claim review</h2><button id="report" disabled>Export JSON ↓</button></div>
+<select id="scope" aria-label="Attempt and host" disabled></select>
+<div role="status" id="summary"></div><div id="findings"></div>
+<details id="trace"><summary>Evidence trail</summary><pre id="trail"></pre></details>
+</section></div>
+<footer>Local processing only · No network calls or persistent app storage. Export includes the selected evidence. Review source accuracy and coverage before closing a case. No automated verdict.</footer>
+</main><script id="engine">
+// One normalized row describes one observation for one specific attempt.
+const rules = [
+ ['Message delivered','mail_delivered','mail_rejected','Check the recipient’s mail trace for the message ID.'],
+ ['Human clicked','human_click','human_click_ruled_out','Check user-attributed browser evidence. A scanner can also fetch a URL.'],
+ ['Firewall permitted','firewall_allow','firewall_deny','Match the firewall decision to this connection.'],
+ ['Download completed','download_complete','download_failed','Check completed transfer records for the same file and request.'],
+ ['Endpoint executed file','endpoint_execution','execution_prevented','Verify a process start on the affected host for this file. Sandbox activity is separate.']
+];
+const context = ['scanner_fetch','sandbox_execution','file_present','telemetry_gap','proxy_request'];
+const types = [...rules.flatMap(r=>r.slice(1,3)),...context];
+const header='id,attempt,host,event';
+const example=header+'\n'+[
+ 'M01,A01,PC-07,mail_delivered',
+ 'G02,A01,PC-07,scanner_fetch',
+ 'F03,A01,PC-07,firewall_allow',
+ 'P04,A01,PC-07,proxy_request',
+ 'S05,A01,PC-07,sandbox_execution',
+ 'T06,A01,PC-07,telemetry_gap',
+ 'E07,A02,PC-08,endpoint_execution',
+ 'E08,A02,PC-08,execution_prevented'
+].join('\n');
+
+function parse(text){
+ if(text.length>500000)throw Error('Limit input to 500,000 characters.');
+ const rows=text.replace(/^\uFEFF/,'').split(/\r?\n/);
+ if(rows.shift().trim()!==header)throw Error('Expected header: '+header);
+ const groups=new Map(),seen=new Set();
+ rows.forEach((line,i)=>{
+  if(!line.trim())return;
+  const fail=why=>{throw Error('Line '+(i+2)+' · '+why)};
+  const cols=line.split(',').map(x=>x.trim());
+  if(cols.length!==4)fail('Expected four unquoted fields.');
+  const [id,attempt,host,event]=cols;
+  if(!cols.slice(0,3).every(v=>/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(v)))fail('Invalid ID, attempt or host.');
+  if(seen.has(id))fail('Duplicate evidence ID '+id);
+  if(!types.includes(event))fail('Unknown event. See the event dictionary.');
+  seen.add(id);
+  if(seen.size>2000)fail('Maximum 2,000 records.');
+  const key=attempt+' / '+host;
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push({id,attempt,host,event,line:i+2});
+ });
+ if(!groups.size)throw Error('Add at least one event.');
+ return groups;
+}
+
+function review(rows){
+ return rules.map(([claim,yes,no,check])=>{
+  const ids=type=>rows.filter(r=>r.event===type).map(r=>r.id);
+  const supports=ids(yes), counters=ids(no);
+  const status=supports.length?(counters.length?'Conflict':'Supported'):(counters.length?'Contrary evidence':'Unresolved');
+  return {claim,status,supports,counters,next:status==='Conflict'?'Check attempt IDs, event times and source accuracy before deciding.':check};
+ });
+}
+</script>
+<script>
+const $=id=>document.getElementById(id);
+let groups,report,revision=0;
+function invalidate(){
+ revision++; report=null;groups=null;
+ $('report').disabled=$('scope').disabled=true;
+ for(const id of ['scope','findings','trail','error'])$(id).replaceChildren();
+ $('summary').textContent='Review your input to refresh the results.';
+}
+function draw(){
+ const key=$('scope').value,rows=groups.get(key),claims=review(rows);
+ report={version:'0.1.0',scope:key,claims,evidence:rows,caution:'Based only on normalized input. Verify attribution and coverage.'};
+ $('summary').textContent=rows.length+' observations · '+claims.filter(c=>c.status==='Supported').length+' / 5 supported'+(rows.some(r=>r.event==='telemetry_gap')?' · Coverage gap reported':'');
+ $('findings').replaceChildren();
+ for(const c of claims){
+  const a=document.createElement('article');
+  a.innerHTML='<div class="row"><strong></strong><span></span></div><code></code><p></p>';
+  a.querySelector('strong').textContent=c.claim;
+  const tag=a.querySelector('span');tag.textContent=c.status;tag.className='tag '+c.status.split(' ')[0];
+  a.querySelector('code').textContent=[c.supports.length?'Supports: '+c.supports.join(', '):'',c.counters.length?'Counters: '+c.counters.join(', '):''].filter(Boolean).join(' / ');
+  if(c.status!=='Supported')a.querySelector('p').textContent=c.next;
+  $('findings').append(a);
+ }
+ $('trail').textContent=rows.map(r=>'Line '+r.line+'   '+r.id+'   '+r.event).join('\n');
+ $('report').disabled=false;
+}
+function run(){
+ invalidate();
+ try{
+  groups=parse($('data').value);
+  for(const key of groups.keys())$('scope').add(new Option(key,key));
+  $('scope').disabled=false;draw();
+ }catch(e){$('error').textContent=e.message;$('summary').textContent='Fix the input to continue.'}
+}
+function download(name,content,type){
+ const url=URL.createObjectURL(new Blob([content],{type}));
+ const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+$('dictionary').textContent=rules.map(([claim,y,n])=>claim+'\n+ '+y+'\n− '+n).join('\n\n')+'\n\nContext only\n'+context.join('\n');
+$('sample').onclick=()=>download('example.csv',example,'text/csv');
+$('report').onclick=()=>{if(report)download('prism-report.json',JSON.stringify(report,null,2),'application/json')};
+$('scope').onchange=draw;$('run').onclick=run;
+$('data').oninput=()=>{invalidate();$('origin').textContent='Edited CSV'};
+$('clear').onclick=()=>{invalidate();$('data').value='';$('origin').textContent='Paste normalized records or open a CSV.'};
+$('importBtn').onclick=()=>$('upload').click();
+$('upload').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ $('clear').click();e.target.value='';const token=revision;
+ if(file.size>500000){$('error').textContent='File exceeds 500 KB.';return}
+ try{const text=await file.text();if(token!==revision)return;$('data').value=text;$('origin').textContent='Local CSV';run()}
+ catch{if(token===revision)$('error').textContent='Could not read this file.'}
+};
+$('demo').onclick=()=>{$('data').value=example;$('origin').textContent='Synthetic demo · Try A02 to see a conflict.';run()};
+$('demo').click();
+</script></body></html>

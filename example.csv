@@ -1,0 +1,9 @@
+id,attempt,host,event
+M01,A01,PC-07,mail_delivered
+G02,A01,PC-07,scanner_fetch
+F03,A01,PC-07,firewall_allow
+P04,A01,PC-07,proxy_request
+S05,A01,PC-07,sandbox_execution
+T06,A01,PC-07,telemetry_gap
+E07,A02,PC-08,endpoint_execution
+E08,A02,PC-08,execution_prevented
